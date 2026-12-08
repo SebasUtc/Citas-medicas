@@ -140,9 +140,11 @@ def agendar_cita(request):
             fecha_str = request.POST.get("fecha")
             if esp_id and fecha_str:
                 try:
+                    # ARREGLO: se unifica el filtro con la rama GET para no
+                    # mostrar disponibilidad de especialistas inactivos.
                     especialista_sel = Especialista.objects.select_related(
                         "usuario", "especialidad"
-                    ).get(pk=esp_id)
+                    ).get(pk=esp_id, activo=True)
                     fecha_sel = date.fromisoformat(fecha_str)
                 except (Especialista.DoesNotExist, ValueError):
                     pass
