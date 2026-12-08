@@ -1,7 +1,4 @@
-from datetime import date, datetime, time, timedelta
-from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
-from django.utils import timezone
+
 
 from .models import (
     Cita,
