@@ -331,7 +331,7 @@ class RNF01ConfidencialidadRBACCifradoTests(BaseClinicaTestCase):
             especialista_id=self.especialista.pk,
             fecha=self.fecha_habil,
             hora_inicio=time(10, 0),
-            motivo_administrativo="Control administrativo",
+            motivo_administrativo="Control Administrativo",
         )
         self.client.login(username="0910034065", password=self.clave)
         resp = self.client.get(
@@ -356,7 +356,7 @@ class RNF01ConfidencialidadRBACCifradoTests(BaseClinicaTestCase):
         )
         self.assertEqual(resp.status_code, 200)
         contenido = resp.content.decode("utf-8")
-        self.assertIn("Alergia severa a penicilina", contenido)
+        self.assertIn("Alergia severa a Penicilina", contenido)
         self.assertIn("I10 Hipertensión esencial", contenido)
 
         resp_api = self.client.get(
@@ -364,7 +364,7 @@ class RNF01ConfidencialidadRBACCifradoTests(BaseClinicaTestCase):
         )
         self.assertEqual(resp_api.status_code, 200)
         data = resp_api.json()
-        self.assertEqual(data["ficha_clinica"]["alergias"], "Alergia severa a penicilina")
+        self.assertEqual(data["ficha_clinica"]["alergias"], "Alergia severa a Penicilina")
 
     def test_datos_clinicos_cifrados_en_base_de_datos(self):
         with connection.cursor() as cursor:

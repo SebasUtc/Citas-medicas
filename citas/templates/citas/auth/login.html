@@ -9,17 +9,17 @@
             <div>
                 <h1 id="login-titulo" style="margin:0; font-size:1.5rem;">Iniciar sesión</h1>
                 <p style="margin:0.25rem 0 0; color:var(--color-text-muted); font-size:0.92rem;">
-                    Ingrese con su cédula de identidad (10 dígitos) o correo electrónico.
+                    Ingrese con su cédula de identidad o correo electrónico.
                 </p>
             </div>
         </div>
 
         {% if form.non_field_errors %}
-            <div class="alert alert-danger" role="alert">
-                {% for err in form.non_field_errors %}
-                    <div>{{ err }}</div>
-                {% endfor %}
-            </div>
+        <div class="alert alert-danger" role="alert">
+            {% for err in form.non_field_errors %}
+            <div>{{ err }}</div>
+            {% endfor %}
+        </div>
         {% endif %}
 
         <form method="post" novalidate>
@@ -29,9 +29,9 @@
                 <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
                 {{ form.username }}
                 {% if form.username.errors %}
-                    <ul class="field-errors" role="alert">
-                        {% for err in form.username.errors %}<li>{{ err }}</li>{% endfor %}
-                    </ul>
+                <ul class="field-errors" role="alert">
+                    {% for err in form.username.errors %}<li>{{ err }}</li>{% endfor %}
+                </ul>
                 {% endif %}
             </div>
 
@@ -39,9 +39,9 @@
                 <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
                 {{ form.password }}
                 {% if form.password.errors %}
-                    <ul class="field-errors" role="alert">
-                        {% for err in form.password.errors %}<li>{{ err }}</li>{% endfor %}
-                    </ul>
+                <ul class="field-errors" role="alert">
+                    {% for err in form.password.errors %}<li>{{ err }}</li>{% endfor %}
+                </ul>
                 {% endif %}
             </div>
 
@@ -50,18 +50,23 @@
 
         <p style="margin:1.25rem 0 0; text-align:center; font-size:0.92rem; color:var(--color-text-muted);">
             ¿Aún no tiene cuenta de paciente?
-            <a href="{% url 'citas:registro' %}" style="color:var(--color-primary-dark); font-weight:600;">Regístrese aquí</a>
+            <a href="{% url 'citas:registro' %}" style="color:var(--color-primary-dark); font-weight:600;">Regístrese
+                aquí</a>
         </p>
 
-        <details style="margin-top:1.25rem; border-top:1px solid #e2e8f0; padding-top:0.85rem; font-size:0.86rem; color:var(--color-text-muted);">
+        <details
+            style="margin-top:1.25rem; border-top:1px solid #e2e8f0; padding-top:0.85rem; font-size:0.86rem; color:var(--color-text-muted);">
             <summary style="cursor:pointer; font-weight:600; color:var(--color-primary-dark);">
                 Credenciales de demostración (datos iniciales)
             </summary>
             <ul style="margin:0.6rem 0 0; padding-left:1.1rem;">
                 <li><strong>Paciente:</strong> Cédula <code>1710034065</code> · Clave: <code>ClinicaEC2026!</code></li>
-                <li><strong>Recepcionista:</strong> Cédula <code>0910034065</code> · Clave: <code>ClinicaEC2026!</code></li>
-                <li><strong>Especialista (Medicina General):</strong> Cédula <code>1713175071</code> · Clave: <code>ClinicaEC2026!</code></li>
-                <li><strong>Especialista (Cardiología):</strong> Cédula <code>0102658747</code> · Clave: <code>ClinicaEC2026!</code></li>
+                <li><strong>Recepcionista:</strong> Cédula <code>0910034065</code> · Clave: <code>ClinicaEC2026!</code>
+                </li>
+                <li><strong>Especialista (Medicina General):</strong> Cédula <code>1713175071</code> · Clave:
+                    <code>ClinicaEC2026!</code></li>
+                <li><strong>Especialista (Cardiología):</strong> Cédula <code>0102658747</code> · Clave:
+                    <code>ClinicaEC2026!</code></li>
             </ul>
         </details>
     </section>

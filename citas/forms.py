@@ -22,7 +22,7 @@ class RegistroPacienteForm(UserCreationForm):
     cedula = forms.CharField(
         label="Cédula de identidad (Ecuador)",
         max_length=10,
-        help_text="Ingrese los 10 dígitos numéricos sin guiones (ej. 1710034065).",
+        help_text="Ingrese los 10 dígitos numéricos sin guiones (Ej. 1710034065).",
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
