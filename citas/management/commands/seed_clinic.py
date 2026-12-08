@@ -270,6 +270,34 @@ class Command(BaseCommand):
             },
         )
 
+        # Cita para hoy (si hay jornada activa hoy) para visualizar la agenda operativa diaria
+        horario_hoy = (
+            HorarioEspecialista.objects.filter(
+                dia_semana=hoy.weekday(),
+                activo=True,
+            )
+            .select_related("especialista")
+            .first()
+        )
+        if horario_hoy:
+            inicio_dt = (
+                timezone.datetime.combine(hoy, horario_hoy.hora_inicio)
+                + timedelta(minutes=30)
+            )
+            fin_dt = inicio_dt + timedelta(minutes=horario_hoy.especialista.duracion_cita_minutos)
+            if fin_dt.time() <= horario_hoy.hora_fin:
+                Cita.objects.get_or_create(
+                    especialista=horario_hoy.especialista,
+                    fecha=hoy,
+                    hora_inicio=inicio_dt.time(),
+                    estado=Cita.Estado.AGENDADA,
+                    defaults={
+                        "paciente": paciente_2,
+                        "hora_fin": fin_dt.time(),
+                        "motivo_administrativo": "Control médico programado",
+                    },
+                )
+
         ficha_1, _ = FichaClinica.objects.get_or_create(
             paciente=paciente_1,
             defaults={

@@ -25,6 +25,7 @@ from .models import (
     RegistroAuditoria,
     RegistroClinico,
     Usuario,
+    VacacionEspecialista,
 )
 from .services import agendar_cita_en_linea, obtener_disponibilidad_especialista
 
@@ -247,15 +248,24 @@ def api_disponibilidad(request):
 
 @rol_requerido(
     Usuario.Rol.RECEPCIONISTA,
-    accion="Consulta de agenda administrativa de recepción (RNF-01)",
+    accion="Consulta de agenda operativa diaria de recepción (RF-01 / RNF-01)",
 )
 def agenda_recepcion(request):
     """
-    Vista administrativa exclusiva para Recepcionista.
-    Limita estrictamente la información a datos administrativos (sin historial clínico).
+    Vista operativa diaria exclusiva para Recepcionista (RF-01 actualizado + RNF-01).
+    Muestra la agenda diaria completa de los 6 especialistas con datos operativos
+    (paciente, teléfono, médico y hora) sin acceso a información clínica.
     """
     fecha_param = request.GET.get("fecha", "").strip()
     mostrar_todas = request.GET.get("todas") == "1"
+    especialista_param = request.GET.get("especialista", "").strip()
+
+    especialistas_activos = list(
+        Especialista.objects.filter(activo=True, especialidad__activa=True)
+        .select_related("usuario", "especialidad")
+        .prefetch_related("horarios")
+        .order_by("especialidad__nombre", "usuario__last_name")
+    )
 
     citas_qs = Cita.objects.select_related(
         "paciente",
@@ -274,13 +284,66 @@ def agenda_recepcion(request):
             fecha_filtro = timezone.localdate()
         citas_qs = citas_qs.filter(fecha=fecha_filtro)
 
+    especialista_filtro_id = None
+    if especialista_param:
+        try:
+            especialista_filtro_id = int(especialista_param)
+            citas_qs = citas_qs.filter(especialista_id=especialista_filtro_id)
+        except ValueError:
+            especialista_filtro_id = None
+
+    fecha_resumen = fecha_filtro or timezone.localdate()
+    citas_dia_todas = list(
+        Cita.objects.filter(fecha=fecha_resumen, estado=Cita.Estado.AGENDADA)
+        .values_list("especialista_id", flat=True)
+    )
+    vacaciones_dia = {
+        v.especialista_id: v.motivo
+        for v in VacacionEspecialista.objects.filter(
+            fecha_inicio__lte=fecha_resumen,
+            fecha_fin__gte=fecha_resumen,
+        )
+    }
+
+    resumen_especialistas = []
+    for esp in especialistas_activos:
+        horarios_dia = [
+            f"{h.hora_inicio:%H:%M} - {h.hora_fin:%H:%M}"
+            for h in esp.horarios.all()
+            if h.activo and h.dia_semana == fecha_resumen.weekday()
+        ]
+        motivo_vacacion = vacaciones_dia.get(esp.pk)
+        if motivo_vacacion:
+            jornada_texto = f"Bloqueado ({motivo_vacacion})"
+            atiende_hoy = False
+        elif horarios_dia:
+            jornada_texto = ", ".join(horarios_dia)
+            atiende_hoy = True
+        else:
+            jornada_texto = "Sin atención este día"
+            atiende_hoy = False
+
+        resumen_especialistas.append(
+            {
+                "especialista": esp,
+                "atiende_hoy": atiende_hoy,
+                "jornada_texto": jornada_texto,
+                "total_citas": citas_dia_todas.count(esp.pk),
+            }
+        )
+
     return render(
         request,
         "citas/citas/agenda_recepcion.html",
         {
             "citas": citas_qs,
             "fecha_filtro": fecha_filtro,
+            "fecha_resumen": fecha_resumen,
             "mostrar_todas": mostrar_todas,
+            "especialistas_activos": especialistas_activos,
+            "especialista_filtro_id": especialista_filtro_id,
+            "resumen_especialistas": resumen_especialistas,
+            "total_citas_dia": len(citas_dia_todas),
         },
     )
 

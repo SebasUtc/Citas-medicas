@@ -241,6 +241,58 @@ class RF01AgendamientoTests(BaseClinicaTestCase):
         login_ok = self.client.login(username="mateo.cardenas@correo.ec", password="ClaveSeguraEC2026!")
         self.assertTrue(login_ok)
 
+    def test_rf01_actualizado_agenda_operativa_recepcion_sin_historial(self):
+        # 1. Paciente agenda un turno libre y el horario queda bloqueado al instante
+        self.client.login(username="1710034065", password=self.clave)
+        resp_agenda = self.client.post(
+            reverse("citas:agendar_cita"),
+            {
+                "especialista": self.especialista.pk,
+                "fecha": self.fecha_habil.isoformat(),
+                "hora_inicio": "10:30",
+                "motivo_administrativo": "Control preventivo",
+            },
+        )
+        self.assertRedirects(resp_agenda, reverse("citas:mis_citas"))
+        disp = obtener_disponibilidad_especialista(self.especialista, self.fecha_habil)
+        self.assertNotIn("10:30", disp["turnos_libres"])
+        self.client.logout()
+
+        # 2. Recepcionista visualiza la cita en la agenda operativa diaria con datos operativos
+        self.client.login(username="0910034065", password=self.clave)
+        resp_rec = self.client.get(
+            reverse("citas:agenda_recepcion"),
+            {
+                "fecha": self.fecha_habil.isoformat(),
+                "especialista": str(self.especialista.pk),
+            },
+        )
+        self.assertEqual(resp_rec.status_code, 200)
+        html_rec = resp_rec.content.decode("utf-8")
+        # Datos operativos obligatorios: paciente, teléfono, médico y hora
+        self.assertIn("Juan Pablo Torres", html_rec)
+        self.assertIn("0991112233", html_rec)
+        self.assertIn("Carlos Andrade", html_rec)
+        self.assertIn("10:30", html_rec)
+        # Resumen operativo diario de especialistas presente y cero información clínica
+        self.assertIn("Resumen Operativo del", html_rec)
+        self.assertNotIn("Alergia severa a penicilina", html_rec)
+        self.assertNotIn("I10 Hipertensión esencial", html_rec)
+        # Recepcionista bloqueada en historial clínico (HTTP 403)
+        resp_403 = self.client.get(
+            reverse("citas:historial_paciente", args=[self.paciente_1.pk])
+        )
+        self.assertEqual(resp_403.status_code, 403)
+        self.client.logout()
+
+        # 3. Solo el especialista consulta el historial médico completo
+        self.client.login(username="0102658747", password=self.clave)
+        resp_esp = self.client.get(
+            reverse("citas:historial_paciente", args=[self.paciente_1.pk])
+        )
+        self.assertEqual(resp_esp.status_code, 200)
+        self.assertIn("Alergia severa a penicilina", resp_esp.content.decode("utf-8"))
+
 
 class RNF01ConfidencialidadRBACCifradoTests(BaseClinicaTestCase):
     """Pruebas de aceptación del RNF-01 (RBAC, HTTP 403 para Recepcionista y cifrado en BD)."""

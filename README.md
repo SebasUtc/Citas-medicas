@@ -5,11 +5,12 @@ Sistema web desarrollado en **Django** con entorno virtual (`venv`), base de dat
 ## Alcance de esta Iteración
 
 
-- **RF-01 — Agendamiento en línea sin traslapes:**
+- **RF-01 (Actualizado con el reto) — Agendamiento en línea sin traslapes y agenda operativa diaria:**
   - Registro e inicio de sesión de pacientes (por cédula ecuatoriana o correo electrónico).
   - Cálculo de disponibilidad real para los **6 especialistas** del centro médico según horarios semanales, vacaciones/bloqueos y hora actual (`America/Guayaquil`).
   - Horizonte de agendamiento limitado a un máximo de **90 días de anticipación** (validado en formulario, modelo y API de disponibilidad).
   - Confirmación atómica (`transaction.atomic` + `select_for_update` + `UniqueConstraint` en SQLite) que registra la cita con estado **`Agendada`** y bloquea el turno de inmediato para otros usuarios.
+  - Agenda operativa diaria completa para **Recepción** (`/recepcion/agenda/`) con resumen de los 6 especialistas y datos operativos de cada cita (paciente, teléfono, médico y hora), sin acceso al historial clínico confidencial (restringido exclusivamente al médico especialista).
 - **RNF-01 — Confidencialidad de datos de salud (RBAC + Cifrado):**
   - El historial clínico (`FichaClinica` y `RegistroClinico`) se cifra en reposo mediante `cryptography.fernet.Fernet` (`ENC$v1$...`).
   - Solo el rol **Especialista** puede acceder y editar el historial clínico completo.
