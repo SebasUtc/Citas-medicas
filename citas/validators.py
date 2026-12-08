@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, timedelta
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
@@ -119,10 +119,22 @@ def validar_fecha_nacimiento(fecha: date) -> date:
 
 
 def validar_fecha_cita_no_pasada(fecha: date) -> date:
-    """Valida que la fecha solicitada para una cita no sea anterior al día actual."""
+    """
+    Valida que la fecha solicitada para una cita:
+    - No sea anterior al día actual.
+    - No exceda el horizonte máximo de agendamiento (90 días).
+    ARREGLO: antes solo se bloqueaban fechas pasadas, permitiendo agendar
+    en fechas absurdamente lejanas (ej. año 9999).
+    """
     if fecha is None:
         raise ValidationError("La fecha de la cita es obligatoria.")
     hoy = timezone.localdate()
     if fecha < hoy:
         raise ValidationError("No es posible agendar citas en fechas pasadas.")
+    # ARREGLO: horizonte máximo de agendamiento a 90 días de anticipación.
+    horizonte_maximo = hoy + timedelta(days=90)
+    if fecha > horizonte_maximo:
+        raise ValidationError(
+            "Solo es posible agendar citas con un máximo de 90 días de anticipación."
+        )
     return fecha

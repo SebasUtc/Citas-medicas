@@ -1,4 +1,4 @@
-from datetime import time
+from datetime import time, timedelta
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
@@ -235,7 +235,12 @@ class AgendarCitaForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # ARREGLO: además del mínimo (hoy), se limita el máximo del selector
+        # de fecha al horizonte de 90 días de anticipación.
         self.fields["fecha"].widget.attrs["min"] = timezone.localdate().isoformat()
+        self.fields["fecha"].widget.attrs["max"] = (
+            timezone.localdate() + timedelta(days=90)
+        ).isoformat()
 
     def clean_fecha(self):
         return validar_fecha_cita_no_pasada(self.cleaned_data.get("fecha"))

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -160,6 +160,11 @@ def agendar_cita(request):
                 pass
         try:
             fecha_sel = date.fromisoformat(fecha_str)
+            # ARREGLO: se recorta la fecha recibida por GET al horizonte máximo
+            # de 90 días para no calcular disponibilidad de fechas absurdas.
+            fecha_maxima = timezone.localdate() + timedelta(days=90)
+            if fecha_sel > fecha_maxima:
+                fecha_sel = fecha_maxima
             initial["fecha"] = fecha_sel
         except ValueError:
             fecha_sel = timezone.localdate()
@@ -216,6 +221,18 @@ def api_disponibilidad(request):
         return JsonResponse(
             {"error": "Especialista o formato de fecha inválido."},
             status=400,
+        )
+
+    # ARREGLO: se limita la consulta al horizonte máximo de agendamiento (90 días).
+    horizonte_maximo = timezone.localdate() + timedelta(days=90)
+    if fecha > horizonte_maximo:
+        return JsonResponse(
+            {
+                "disponible": False,
+                "mensaje": "Solo es posible consultar disponibilidad dentro de los próximos 90 días.",
+                "turnos": [],
+                "turnos_libres": [],
+            }
         )
 
     resultado = obtener_disponibilidad_especialista(especialista, fecha)
@@ -332,7 +349,14 @@ def historial_paciente(request, paciente_id: int):
                 nuevo = registro_form.save(commit=False)
                 nuevo.ficha_clinica = ficha
                 nuevo.especialista = especialista
-                cita_id = request.POST.get("cita_id")
+                # ARREGLO: cita_id llega como string del POST; si no es numérico
+                # SQLite lanza ValueError y provoca un error 500. Se convierte
+                # de forma segura y se ignora si es inválido.
+                cita_id_raw = request.POST.get("cita_id")
+                try:
+                    cita_id = int(cita_id_raw)
+                except (TypeError, ValueError):
+                    cita_id = None
                 if cita_id:
                     nuevo.cita = citas_paciente.filter(pk=cita_id).first()
                 nuevo.save()
