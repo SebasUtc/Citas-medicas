@@ -42,3 +42,4 @@ Contraseña común: `ClinicaEC2026!`
 anotar revision de rutas principales
 Control de turnos ocupados revisado sin errores.
 Permisos por rol comprobados en pruebas locales.
+Datos iniciales de prueba verificados en el entorno.
