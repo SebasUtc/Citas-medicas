@@ -4,6 +4,7 @@ Sistema web desarrollado en **Django** con entorno virtual (`venv`), base de dat
 
 ## Alcance de esta Iteración
 
+
 - **RF-01 — Agendamiento en línea sin traslapes:**
   - Registro e inicio de sesión de pacientes (por cédula ecuatoriana o correo electrónico).
   - Cálculo de disponibilidad real para los **6 especialistas** del centro médico según horarios semanales, vacaciones/bloqueos y hora actual (`America/Guayaquil`).
