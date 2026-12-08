@@ -1,0 +1,112 @@
+{% extends "citas/base.html" %}
+{% load static %}
+
+{% block title %}Agendar Cita Médica — Centro Médico Integral{% endblock %}
+
+{% block content %}
+<div style="max-width:860px; margin:0 auto;">
+    <section class="card" aria-labelledby="agendar-titulo">
+        <div class="card-header-bar">
+            <div>
+                <h1 id="agendar-titulo" style="margin:0; font-size:1.55rem;">Agendar Cita Médica en Línea</h1>
+                <p style="margin:0.25rem 0 0; color:var(--color-text-muted); font-size:0.93rem;">
+                    Seleccione especialista, fecha y un turno disponible. Al confirmar, la cita se registra como <strong>Agendada</strong> y el horario queda bloqueado de inmediato.
+                </p>
+            </div>
+            <a class="btn btn-outline btn-sm" href="{% url 'citas:mis_citas' %}">Ver mis citas</a>
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+                {% for err in form.non_field_errors %}
+                    <div>{{ err }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.especialista.id_for_label }}">{{ form.especialista.label }}</label>
+                    {{ form.especialista }}
+                    {% if form.especialista.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.especialista.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.fecha.id_for_label }}">{{ form.fecha.label }}</label>
+                    {{ form.fecha }}
+                    {% if form.fecha.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.fecha.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">Disponibilidad real de turnos</span>
+                {{ form.hora_inicio }}
+
+                <div id="turnos-estado" aria-live="polite" style="font-size:0.92rem; color:var(--color-text-muted); margin-bottom:0.5rem;">
+                    {% if disponibilidad_inicial %}
+                        {{ disponibilidad_inicial.mensaje }}
+                    {% else %}
+                        Seleccione un especialista y una fecha para consultar los turnos disponibles.
+                    {% endif %}
+                </div>
+
+                <div id="turnos-container" data-endpoint="{% url 'citas:api_disponibilidad' %}">
+                    {% if disponibilidad_inicial and disponibilidad_inicial.turnos %}
+                        <div class="slots-grid" role="group" aria-label="Horarios disponibles">
+                            {% for turno in disponibilidad_inicial.turnos %}
+                                <button
+                                    type="button"
+                                    class="slot-btn"
+                                    data-inicio="{{ turno.hora_inicio }}"
+                                    data-fin="{{ turno.hora_fin }}"
+                                    aria-pressed="false"
+                                    {% if not turno.libre %}disabled{% endif %}
+                                >
+                                    <span>{{ turno.hora_inicio }} - {{ turno.hora_fin }}</span>
+                                    <span class="slot-meta">{{ turno.estado }}</span>
+                                </button>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div id="resumen-turno-seleccionado" aria-live="polite" style="margin-top:0.75rem;"></div>
+
+                {% if form.hora_inicio.errors %}
+                    <ul class="field-errors" role="alert">
+                        {% for err in form.hora_inicio.errors %}<li>{{ err }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.motivo_administrativo.id_for_label }}">{{ form.motivo_administrativo.label }}</label>
+                {{ form.motivo_administrativo }}
+                <span class="form-help">{{ form.motivo_administrativo.help_text }}</span>
+                {% if form.motivo_administrativo.errors %}
+                    <ul class="field-errors" role="alert">
+                        {% for err in form.motivo_administrativo.errors %}<li>{{ err }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Confirmar y agendar cita</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'citas/js/agendar.js' %}"></script>
+{% endblock %}

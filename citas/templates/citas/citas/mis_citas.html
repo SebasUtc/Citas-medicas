@@ -1,0 +1,54 @@
+{% extends "citas/base.html" %}
+
+{% block title %}Mis Citas — Centro Médico Integral{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="mis-citas-titulo">
+    <div class="card-header-bar">
+        <div>
+            <h1 id="mis-citas-titulo" style="margin:0; font-size:1.55rem;">Mis Citas Médicas</h1>
+            <p style="margin:0.25rem 0 0; color:var(--color-text-muted); font-size:0.92rem;">
+                Consulte el detalle de sus reservas confirmadas.
+            </p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="{% url 'citas:agendar_cita' %}">+ Agendar nueva cita</a>
+    </div>
+
+    {% if citas %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Horario</th>
+                        <th scope="col">Especialista</th>
+                        <th scope="col">Especialidad</th>
+                        <th scope="col">Consultorio</th>
+                        <th scope="col">Motivo</th>
+                        <th scope="col">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cita in citas %}
+                        <tr>
+                            <td><code>{{ cita.codigo_reserva }}</code></td>
+                            <td>{{ cita.fecha|date:"d/m/Y" }}</td>
+                            <td>{{ cita.hora_inicio|time:"H:i" }} – {{ cita.hora_fin|time:"H:i" }}</td>
+                            <td>{{ cita.especialista.nombre_profesional }}</td>
+                            <td>{{ cita.especialista.especialidad.nombre }}</td>
+                            <td>{{ cita.especialista.consultorio }}</td>
+                            <td>{{ cita.motivo_administrativo }}</td>
+                            <td><span class="badge badge-agendada">{{ cita.get_estado_display }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Aún no tiene citas agendadas. <a href="{% url 'citas:agendar_cita' %}" style="font-weight:600;">Agende su primera consulta aquí</a>.
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

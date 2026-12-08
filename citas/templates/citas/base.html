@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-EC">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Centro Médico Integral — Citas Médicas{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'citas/css/styles.css' %}">
+</head>
+<body>
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'citas:home' %}">
+                <span class="brand-mark" aria-hidden="true">+</span>
+                <span>
+                    <span class="brand-title">Centro Médico Integral</span>
+                    <span class="brand-subtitle">Sistema de Citas Médicas (Ecuador)</span>
+                </span>
+            </a>
+
+            <nav class="main-nav" aria-label="Navegación principal">
+                <a class="nav-link" href="{% url 'citas:home' %}">Especialistas</a>
+
+                {% if user.is_authenticated %}
+                    {% if user.rol == 'PACIENTE' %}
+                        <a class="nav-link" href="{% url 'citas:agendar_cita' %}">Agendar cita</a>
+                        <a class="nav-link" href="{% url 'citas:mis_citas' %}">Mis citas</a>
+                    {% elif user.rol == 'RECEPCIONISTA' %}
+                        <a class="nav-link" href="{% url 'citas:agenda_recepcion' %}">Agenda administrativa</a>
+                    {% elif user.rol == 'ESPECIALISTA' %}
+                        <a class="nav-link" href="{% url 'citas:agenda_especialista' %}">Mi agenda clínica</a>
+                    {% endif %}
+
+                    <span class="nav-user-pill" aria-label="Usuario conectado">
+                        <span>{{ user.nombre_completo }}</span>
+                        <span class="role-badge">{{ user.get_rol_display }}</span>
+                    </span>
+
+                    <form method="post" action="{% url 'citas:logout' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline btn-sm">Cerrar sesión</button>
+                    </form>
+                {% else %}
+                    <a class="nav-link" href="{% url 'citas:login' %}">Iniciar sesión</a>
+                    <a class="btn btn-primary btn-sm" href="{% url 'citas:registro' %}">Registrarse</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenido-principal" class="site-main">
+        <div class="container">
+            {% if messages %}
+                <div aria-live="polite">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }}" role="status">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p style="margin:0;">
+                Centro Médico Integral — Gestión de Citas Médicas en Línea (RF-01) y Confidencialidad Clínica RBAC + Cifrado (RNF-01) conforme a la LOPDP del Ecuador.
+            </p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

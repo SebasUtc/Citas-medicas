@@ -1,0 +1,74 @@
+{% extends "citas/base.html" %}
+
+{% block title %}Agenda Administrativa — Recepción{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="recepcion-titulo">
+    <div class="card-header-bar">
+        <div>
+            <h1 id="recepcion-titulo" style="margin:0; font-size:1.55rem;">Agenda Administrativa de Recepción</h1>
+            <p style="margin:0.25rem 0 0; color:var(--color-text-muted); font-size:0.92rem;">
+                Control operativo de turnos agendados para atención al paciente.
+            </p>
+        </div>
+        <form method="get" style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+            <label for="filtro-fecha" class="form-label" style="margin:0;">Fecha:</label>
+            <input
+                id="filtro-fecha"
+                type="date"
+                name="fecha"
+                class="form-control"
+                style="width:auto;"
+                value="{% if fecha_filtro %}{{ fecha_filtro|date:'Y-m-d' }}{% endif %}"
+            >
+            <button type="submit" class="btn btn-primary btn-sm">Filtrar día</button>
+            <a href="{% url 'citas:agenda_recepcion' %}?todas=1" class="btn btn-outline btn-sm">Ver todas</a>
+        </form>
+    </div>
+
+    <div class="alert alert-info" role="note">
+        <strong>Confidencialidad (RNF-01):</strong> Su perfil de <strong>Recepcionista</strong> tiene acceso exclusivo a datos administrativos de agendamiento. El historial clínico completo está cifrado y restringido únicamente al médico especialista.
+    </div>
+
+    {% if citas %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Hora</th>
+                        <th scope="col">Paciente</th>
+                        <th scope="col">Cédula</th>
+                        <th scope="col">Teléfono</th>
+                        <th scope="col">Especialista</th>
+                        <th scope="col">Consultorio</th>
+                        <th scope="col">Motivo administrativo</th>
+                        <th scope="col">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cita in citas %}
+                        <tr>
+                            <td><code>{{ cita.codigo_reserva }}</code></td>
+                            <td>{{ cita.fecha|date:"d/m/Y" }}</td>
+                            <td>{{ cita.hora_inicio|time:"H:i" }} – {{ cita.hora_fin|time:"H:i" }}</td>
+                            <td>{{ cita.paciente.nombre_completo }}</td>
+                            <td>{{ cita.paciente.cedula }}</td>
+                            <td>{{ cita.paciente.telefono }}</td>
+                            <td>{{ cita.especialista.nombre_profesional }}<br><small style="color:var(--color-text-muted);">{{ cita.especialista.especialidad.nombre }}</small></td>
+                            <td>{{ cita.especialista.consultorio }}</td>
+                            <td>{{ cita.motivo_administrativo }}</td>
+                            <td><span class="badge badge-agendada">{{ cita.get_estado_display }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            No existen citas agendadas para el criterio seleccionado.
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

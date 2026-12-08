@@ -1,0 +1,23 @@
+{% extends "citas/base.html" %}
+
+{% block title %}Acceso Denegado (403) — Centro Médico Integral{% endblock %}
+
+{% block content %}
+<div style="max-width:620px; margin:2rem auto;">
+    <section class="card" role="alert" aria-labelledby="titulo-403" style="border-color:var(--color-danger-border);">
+        <h1 id="titulo-403" style="margin-top:0; color:var(--color-danger-text); font-size:1.6rem;">
+            Error 403 — Acceso No Autorizado
+        </h1>
+        <p>
+            {{ mensaje_error|default:"No cuenta con los permisos necesarios para acceder a este recurso protegido." }}
+        </p>
+        <div class="alert alert-danger" style="margin-bottom:1.25rem;">
+            <strong>Política de Confidencialidad (RNF-01):</strong> El historial clínico completo es confidencial y está restringido exclusivamente al personal médico especialista. Este intento de acceso fue registrado en la bitácora de auditoría.
+        </div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <a class="btn btn-primary" href="{% url 'citas:redireccion_rol' %}">Ir a mi módulo autorizado</a>
+            <a class="btn btn-outline" href="{% url 'citas:home' %}">Volver al inicio</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

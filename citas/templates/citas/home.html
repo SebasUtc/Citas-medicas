@@ -1,0 +1,75 @@
+{% extends "citas/base.html" %}
+
+{% block title %}Inicio — Centro Médico Integral{% endblock %}
+
+{% block content %}
+<section class="hero-banner" aria-labelledby="hero-titulo">
+    <h1 id="hero-titulo">Agendamiento de Citas Médicas en Línea</h1>
+    <p>
+        Reserve su consulta médica directamente con nuestros 6 especialistas según su disponibilidad real,
+        sin traslapes y con protección estricta de sus datos de salud bajo la normativa ecuatoriana.
+    </p>
+    <div class="hero-actions">
+        {% if user.is_authenticated %}
+            {% if user.rol == 'PACIENTE' %}
+                <a class="btn btn-primary" href="{% url 'citas:agendar_cita' %}">Agendar una cita ahora</a>
+                <a class="btn btn-secondary" href="{% url 'citas:mis_citas' %}">Ver mis citas</a>
+            {% elif user.rol == 'RECEPCIONISTA' %}
+                <a class="btn btn-primary" href="{% url 'citas:agenda_recepcion' %}">Ir a Agenda Administrativa</a>
+            {% elif user.rol == 'ESPECIALISTA' %}
+                <a class="btn btn-primary" href="{% url 'citas:agenda_especialista' %}">Ir a Mi Agenda Clínica</a>
+            {% endif %}
+        {% else %}
+            <a class="btn btn-primary" href="{% url 'citas:registro' %}">Crear cuenta de paciente</a>
+            <a class="btn btn-secondary" href="{% url 'citas:login' %}">Iniciar sesión</a>
+        {% endif %}
+    </div>
+</section>
+
+<section aria-labelledby="titulo-especialistas">
+    <div class="card-header-bar" style="border-bottom:none; margin-bottom:0.5rem;">
+        <div>
+            <h2 id="titulo-especialistas" style="margin:0;">Nuestros Especialistas</h2>
+            <p style="margin:0.25rem 0 0; color:var(--color-text-muted);">
+                Consulte las especialidades disponibles, horarios de atención y reserve en tiempo real.
+            </p>
+        </div>
+    </div>
+
+    <div class="grid-3">
+        {% for esp in especialistas %}
+            <article class="card specialist-card">
+                <h3>{{ esp.nombre_profesional }}</h3>
+                <div class="specialist-specialty">{{ esp.especialidad.nombre }}</div>
+                <p style="margin:0 0 0.5rem; font-size:0.9rem; color:var(--color-text-muted);">
+                    <strong>Consultorio:</strong> {{ esp.consultorio }} ·
+                    <strong>Turno:</strong> {{ esp.duracion_cita_minutos }} min
+                </p>
+
+                <strong style="font-size:0.86rem;">Horarios habituales:</strong>
+                <ul class="schedule-list">
+                    {% for h in esp.horarios.all %}
+                        {% if h.activo %}
+                            <li>{{ h.get_dia_semana_display }}: {{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }}</li>
+                        {% endif %}
+                    {% empty %}
+                        <li>Sin horarios configurados</li>
+                    {% endfor %}
+                </ul>
+
+                {% if user.is_authenticated and user.rol == 'PACIENTE' %}
+                    <a class="btn btn-secondary btn-sm" href="{% url 'citas:agendar_cita' %}?especialista={{ esp.pk }}">
+                        Agendar con especialista
+                    </a>
+                {% elif not user.is_authenticated %}
+                    <a class="btn btn-outline btn-sm" href="{% url 'citas:login' %}?next={% url 'citas:agendar_cita' %}%3Fespecialista%3D{{ esp.pk }}">
+                        Ingresar para agendar
+                    </a>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p>No hay especialistas registrados en este momento.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

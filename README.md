@@ -1,0 +1,37 @@
+# Centro Médico Integral — Sistema de Citas Médicas (Iteración 1: RF-01 y RNF-01)
+
+Sistema web desarrollado en **Django** con entorno virtual (`venv`), base de datos integrada **SQLite** (`db.sqlite3`), validaciones bajo el régimen de identificación y protección de datos del **Ecuador** (cédula de 10 dígitos Módulo 10, teléfonos ecuatorianos, LOPDP), control de acceso basado en roles (**RBAC**) y cifrado en reposo (**Fernet**).
+
+## Alcance de esta Iteración
+
+- **RF-01 — Agendamiento en línea sin traslapes:**
+  - Registro e inicio de sesión de pacientes (por cédula ecuatoriana o correo electrónico).
+  - Cálculo de disponibilidad real para los **6 especialistas** del centro médico según horarios semanales, vacaciones/bloqueos y hora actual (`America/Guayaquil`).
+  - Confirmación atómica (`transaction.atomic` + `select_for_update` + `UniqueConstraint` en SQLite) que registra la cita con estado **`Agendada`** y bloquea el turno de inmediato para otros usuarios.
+- **RNF-01 — Confidencialidad de datos de salud (RBAC + Cifrado):**
+  - El historial clínico (`FichaClinica` y `RegistroClinico`) se cifra en reposo mediante `cryptography.fernet.Fernet` (`ENC$v1$...`).
+  - Solo el rol **Especialista** puede acceder y editar el historial clínico completo.
+  - El rol **Recepcionista** queda limitado exclusivamente a la agenda administrativa (`/recepcion/agenda/`).
+  - El **100%** de los intentos de acceso al historial clínico desde el rol **Recepcionista** (o roles no autorizados) se bloquean automáticamente con **HTTP 403** y se registran en `RegistroAuditoria`.
+
+## Cómo ejecutar el proyecto
+
+```bash
+source venv/bin/activate
+python manage.py migrate
+python manage.py seed_clinic
+python manage.py test -v 2
+python manage.py runserver
+```
+
+## Cuentas de demostración (cargadas por `seed_clinic`)
+
+Contraseña común: `ClinicaEC2026!`
+
+| Rol | Nombre | Cédula | Correo |
+| --- | --- | --- | --- |
+| Paciente | Juan Pablo Torres Vega | `1710034065` | `juan.torres@correo.ec` |
+| Paciente | Lucía Fernanda Herrera Loja | `1104523699` | `lucia.herrera@correo.ec` |
+| Recepcionista | Elena Morales Sánchez | `0910034065` | `recepcion@clinica.ec` |
+| Especialista (Medicina General) | Dra. Valeria Mendoza Ríos | `1713175071` | `vmendoza@clinica.ec` |
+| Especialista (Cardiología) | Dr. Carlos Andrade Viteri | `0102658747` | `candrade@clinica.ec` |

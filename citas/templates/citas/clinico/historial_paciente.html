@@ -1,0 +1,145 @@
+{% extends "citas/base.html" %}
+
+{% block title %}Historial Clínico — {{ paciente.nombre_completo }}{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:1.5rem;">
+    <section class="card" aria-labelledby="historial-titulo">
+        <div class="card-header-bar">
+            <div>
+                <h1 id="historial-titulo" style="margin:0; font-size:1.55rem;">
+                    Historial Clínico Confidencial: {{ paciente.nombre_completo }}
+                </h1>
+                <p style="margin:0.25rem 0 0; color:var(--color-text-muted); font-size:0.92rem;">
+                    Cédula: <code>{{ paciente.cedula }}</code> · Teléfono: {{ paciente.telefono }} ·
+                    {% if paciente.fecha_nacimiento %}Nacimiento: {{ paciente.fecha_nacimiento|date:"d/m/Y" }}{% endif %}
+                </p>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+                <span class="badge badge-cifrado">Datos cifrados en reposo (Fernet)</span>
+                <a class="btn btn-outline btn-sm" href="{% url 'citas:agenda_especialista' %}">Volver a mi agenda</a>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="actualizar_ficha">
+                <h2 style="margin-top:0; font-size:1.15rem; color:var(--color-primary-dark);">
+                    Antecedentes y Ficha Base
+                </h2>
+
+                {% for field in ficha_form %}
+                    <div class="form-group">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <ul class="field-errors" role="alert">
+                                {% for err in field.errors %}<li>{{ err }}</li>{% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary">Guardar ficha clínica cifrada</button>
+            </form>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="nuevo_registro">
+                <h2 style="margin-top:0; font-size:1.15rem; color:var(--color-primary-dark);">
+                    Nueva Evolución / Atención Médica
+                </h2>
+
+                {% if citas_paciente %}
+                    <div class="form-group">
+                        <label class="form-label" for="id_cita_relacionada">Cita asociada (opcional)</label>
+                        <select id="id_cita_relacionada" name="cita_id" class="form-select">
+                            <option value="">-- Sin cita específica --</option>
+                            {% for c in citas_paciente %}
+                                <option value="{{ c.pk }}">{{ c.codigo_reserva }} — {{ c.fecha|date:"d/m/Y" }} {{ c.hora_inicio|time:"H:i" }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+
+                {% for field in registro_form %}
+                    <div class="form-group">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <ul class="field-errors" role="alert">
+                                {% for err in field.errors %}<li>{{ err }}</li>{% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-secondary">Registrar evolución clínica</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="evoluciones-titulo">
+        <h2 id="evoluciones-titulo" style="margin-top:0; font-size:1.25rem; color:var(--color-primary-dark);">
+            Historial de Evoluciones Clínicas
+        </h2>
+        {% if registros %}
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+                {% for reg in registros %}
+                    <article style="border:1px solid #cbd5e1; border-radius:10px; padding:1rem; background:#f8fafc;">
+                        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; margin-bottom:0.6rem;">
+                            <strong>{{ reg.fecha_atencion|date:"d/m/Y H:i" }} — {{ reg.especialista.nombre_profesional }} ({{ reg.especialista.especialidad.nombre }})</strong>
+                            {% if reg.cita %}
+                                <code>{{ reg.cita.codigo_reserva }}</code>
+                            {% endif %}
+                        </div>
+                        <p style="margin:0.35rem 0;"><strong>Síntomas:</strong> {{ reg.sintomas }}</p>
+                        <p style="margin:0.35rem 0;"><strong>Diagnóstico:</strong> {{ reg.diagnostico }}</p>
+                        <p style="margin:0.35rem 0;"><strong>Plan terapéutico:</strong> {{ reg.plan_tratamiento }}</p>
+                        {% if reg.notas_confidenciales %}
+                            <p style="margin:0.35rem 0; color:var(--color-text-muted);">
+                                <strong>Observaciones reservadas:</strong> {{ reg.notas_confidenciales }}
+                            </p>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:var(--color-text-muted); margin:0;">No existen evoluciones médicas registradas aún para este paciente.</p>
+        {% endif %}
+    </section>
+
+    {% if auditorias_recientes %}
+        <section class="card" aria-labelledby="auditoria-titulo">
+            <h2 id="auditoria-titulo" style="margin-top:0; font-size:1.1rem; color:var(--color-primary-dark);">
+                Auditoría Reciente de Accesos a este Historial (RNF-01)
+            </h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha/Hora</th>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Resultado HTTP</th>
+                            <th scope="col">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for aud in auditorias_recientes %}
+                            <tr>
+                                <td>{{ aud.fecha_hora|date:"d/m/Y H:i:s" }}</td>
+                                <td>{{ aud.usuario.nombre_completo|default:"Anónimo" }}</td>
+                                <td>{{ aud.rol_usuario }}</td>
+                                <td><code>{{ aud.codigo_http }}</code></td>
+                                <td>{{ aud.detalle }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

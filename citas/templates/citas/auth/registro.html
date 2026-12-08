@@ -1,0 +1,142 @@
+{% extends "citas/base.html" %}
+
+{% block title %}Registro de Paciente — Centro Médico Integral{% endblock %}
+
+{% block content %}
+<div style="max-width:700px; margin:0.5rem auto;">
+    <section class="card" aria-labelledby="registro-titulo">
+        <div class="card-header-bar">
+            <div>
+                <h1 id="registro-titulo" style="margin:0; font-size:1.55rem;">Registro de Paciente en Línea</h1>
+                <p style="margin:0.25rem 0 0; color:var(--color-text-muted); font-size:0.92rem;">
+                    Complete sus datos conforme al registro de identificación del Ecuador para agendar citas médicas.
+                </p>
+            </div>
+        </div>
+
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                Por favor corrija los errores señalados en el formulario antes de continuar.
+            </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.cedula.id_for_label }}">{{ form.cedula.label }}</label>
+                    {{ form.cedula }}
+                    <span class="form-help">{{ form.cedula.help_text }}</span>
+                    {% if form.cedula.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.cedula.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.fecha_nacimiento.id_for_label }}">{{ form.fecha_nacimiento.label }}</label>
+                    {{ form.fecha_nacimiento }}
+                    {% if form.fecha_nacimiento.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.fecha_nacimiento.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.first_name.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.last_name.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.telefono.id_for_label }}">{{ form.telefono.label }}</label>
+                    {{ form.telefono }}
+                    <span class="form-help">{{ form.telefono.help_text }}</span>
+                    {% if form.telefono.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.telefono.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.email.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+                    {{ form.password1 }}
+                    {% if form.password1.help_text %}
+                        <span class="form-help">{{ form.password1.help_text|safe }}</span>
+                    {% endif %}
+                    {% if form.password1.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.password1.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <ul class="field-errors" role="alert">
+                            {% for err in form.password2.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    {{ form.acepta_lopdp }}
+                    <label for="{{ form.acepta_lopdp.id_for_label }}" style="font-size:0.92rem; cursor:pointer;">
+                        {{ form.acepta_lopdp.label }}
+                    </label>
+                </div>
+                {% if form.acepta_lopdp.errors %}
+                    <ul class="field-errors" role="alert">
+                        {% for err in form.acepta_lopdp.errors %}<li>{{ err }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
+                <button type="submit" class="btn btn-primary">Registrarme y continuar</button>
+                <a href="{% url 'citas:login' %}" style="font-size:0.92rem; color:var(--color-primary-dark); font-weight:600;">
+                    ¿Ya tiene cuenta? Inicie sesión
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
