@@ -1,3 +1,4 @@
+import re
 from datetime import time, timedelta
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
@@ -246,14 +247,15 @@ class AgendarCitaForm(forms.Form):
         return validar_fecha_cita_no_pasada(self.cleaned_data.get("fecha"))
 
     def clean_hora_inicio(self):
+        # MEJORA: se exige el formato estricto HH:MM (dos digitos por campo),
+        # normalizando lo que antes aceptaba formatos sueltos como "9:3".
         raw = (self.cleaned_data.get("hora_inicio") or "").strip()
+        if not re.fullmatch(r"\d{2}:\d{2}", raw):
+            raise ValidationError("El formato de hora seleccionado no es válido (HH:MM).")
         try:
-            partes = raw.split(":")
-            if len(partes) != 2:
-                raise ValueError
-            return time(int(partes[0]), int(partes[1]))
+            return time(int(raw[:2]), int(raw[3:]))
         except (ValueError, TypeError) as exc:
-            raise ValidationError("El formato de hora seleccionado no es válido.") from exc
+            raise ValidationError("La hora seleccionada no es válida.") from exc
 
 
 class FichaClinicaForm(forms.ModelForm):
