@@ -17,6 +17,7 @@ Sistema web desarrollado en **Django** con entorno virtual (`venv`), base de dat
 ## Cómo ejecutar el proyecto
 
 ```bash
+python3 -m venv venv
 source venv/bin/activate
 python manage.py migrate
 python manage.py seed_clinic
