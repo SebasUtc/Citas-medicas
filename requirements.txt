@@ -1,2 +1,11 @@
-Django>=4.2,<5.0
-cryptography>=41.0
+# Framework principal (rama LTS 4.2.x estable)
+Django~=4.2.16
+
+# Cifrado en reposo (Fernet / RNF-01)
+cryptography>=42.0,<45.0
+
+# Soporte de zonas horarias IANA (America/Guayaquil) en Windows/Linux
+tzdata>=2024.1
+
+# Gestión de variables de entorno (.env para FERNET_KEY y SECRET_KEY)
+python-dotenv>=1.0.1
