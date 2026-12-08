@@ -12,12 +12,6 @@ from .models import (
 )
 
 
-def _sumar_minutos(hora: time, minutos: int) -> time:
-    base = datetime.combine(date(2000, 1, 1), hora)
-    resultado = base + timedelta(minutes=minutos)
-    return resultado.time()
-
-
 def _generar_grilla_horaria(especialista: Especialista, fecha: date) -> list[tuple[time, time]]:
     """Genera los bloques (hora_inicio, hora_fin) según los horarios configurados para el día."""
     horarios = HorarioEspecialista.objects.filter(
