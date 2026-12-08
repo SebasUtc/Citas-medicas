@@ -8,6 +8,7 @@ Sistema web desarrollado en **Django** con entorno virtual (`venv`), base de dat
 - **RF-01 — Agendamiento en línea sin traslapes:**
   - Registro e inicio de sesión de pacientes (por cédula ecuatoriana o correo electrónico).
   - Cálculo de disponibilidad real para los **6 especialistas** del centro médico según horarios semanales, vacaciones/bloqueos y hora actual (`America/Guayaquil`).
+  - Horizonte de agendamiento limitado a un máximo de **90 días de anticipación** (validado en formulario, modelo y API de disponibilidad).
   - Confirmación atómica (`transaction.atomic` + `select_for_update` + `UniqueConstraint` en SQLite) que registra la cita con estado **`Agendada`** y bloquea el turno de inmediato para otros usuarios.
 - **RNF-01 — Confidencialidad de datos de salud (RBAC + Cifrado):**
   - El historial clínico (`FichaClinica` y `RegistroClinico`) se cifra en reposo mediante `cryptography.fernet.Fernet` (`ENC$v1$...`).
@@ -44,3 +45,5 @@ Control de turnos ocupados revisado sin errores.
 Permisos por rol comprobados en pruebas locales.
 Datos iniciales de prueba verificados en el entorno.
 Checklist previo a la exposición completado.
+- Correcciones de seguridad: manejo seguro de `cita_id` en registro clínico (evita error 500 con entradas inválidas), horizonte máximo de agendamiento de 90 días, formato estricto `HH:MM` para la hora de la cita y depuración de código muerto en servicios.
+- Limpieza de repositorio: se retiran de versionamiento la base de datos local, caches `__pycache__`, `.DS_Store` y variables de entorno (`.env`).
