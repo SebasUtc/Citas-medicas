@@ -38,3 +38,4 @@ Contraseña común: `ClinicaEC2026!`
 | Recepcionista | Elena Morales Sánchez | `0910034065` | `recepcion@clinica.ec` |
 | Especialista (Medicina General) | Dra. Valeria Mendoza Ríos | `1713175071` | `vmendoza@clinica.ec` |
 | Especialista (Cardiología) | Dr. Carlos Andrade Viteri | `0102658747` | `candrade@clinica.ec` |
+- Revisión de entorno y pruebas lista.
