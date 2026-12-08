@@ -1,2 +1,16 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Configuración de saltos de línea para proyecto Django / Python
+* text=auto eol=lf
+
+# Archivos de código y configuración (forzar LF)
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+
+# Archivos binarios (evitar corrupción de base de datos e imágenes)
+*.sqlite3 binary
+*.db binary
+*.png binary
+*.jpg binary
