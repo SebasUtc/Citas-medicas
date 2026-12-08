@@ -3,7 +3,13 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-
+from .models import (
+    Cita,
+    Especialista,
+    HorarioEspecialista,
+    Usuario,
+    VacacionEspecialista,
+)
 
 
 def _sumar_minutos(hora: time, minutos: int) -> time:
