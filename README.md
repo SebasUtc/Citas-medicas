@@ -40,3 +40,4 @@ Contraseña común: `ClinicaEC2026!`
 | Especialista (Cardiología) | Dr. Carlos Andrade Viteri | `0102658747` | `candrade@clinica.ec` |
 - Revisión de entorno y pruebas lista.
 anotar revision de rutas principales
+Control de turnos ocupados revisado sin errores.
