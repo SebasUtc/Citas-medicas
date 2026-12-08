@@ -1,1 +1,23 @@
+# Entornos virtuales
 venv/
+.venv/
+env/
+
+# Base de datos local
+db.sqlite3
+*.sqlite3
+
+# Caches de Python
+__pycache__/
+*.py[cod]
+
+# Variables de entorno (contiene FERNET_KEY y SECRET_KEY - nunca versionar)
+.env
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
